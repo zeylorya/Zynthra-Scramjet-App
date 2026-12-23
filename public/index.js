@@ -20,45 +20,44 @@ const error = document.getElementById("sj-error");
  */
 const errorCode = document.getElementById("sj-error-code");
 
-const { ScramjetController } = $scramjetLoadController();
+const { Controller } = $scramjetController;
 
-const scramjet = new ScramjetController({
-	files: {
-		wasm: "/scram/scramjet.wasm.wasm",
-		all: "/scram/scramjet.all.js",
-		sync: "/scram/scramjet.sync.js",
-	},
-});
+let framePromise;
 
-scramjet.init();
-
-const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+async function createFrame() {
+	const serviceworker = await registerSW();
+	const wispUrl =
+		(location.protocol === "https:" ? "wss" : "ws") +
+		"://" +
+		location.host +
+		"/wisp/";
+	const controller = new Controller({
+		serviceworker,
+		// Not "/scramjet/": a leftover v1 service worker treats that as proxy traffic.
+		config: {
+			scramjetPath: "/scram/scramjet.js",
+			wasmPath: "/scram/scramjet.wasm",
+		},
+		transport: new LibcurlTransport.LibcurlClient({ websocket: wispUrl }),
+	});
+	await controller.wait();
+	const frame = controller.createFrame();
+	frame.element.id = "sj-frame";
+	document.body.appendChild(frame.element);
+	return frame;
+}
 
 form.addEventListener("submit", async (event) => {
 	event.preventDefault();
 
 	try {
-		await registerSW();
+		framePromise ??= createFrame();
+		const frame = await framePromise;
+		frame.go(search(address.value, searchEngine.value));
 	} catch (err) {
-		error.textContent = "Failed to register service worker.";
+		framePromise = undefined;
+		error.textContent = "Failed to start the proxy.";
 		errorCode.textContent = err.toString();
 		throw err;
 	}
-
-	const url = search(address.value, searchEngine.value);
-
-	let wispUrl =
-		(location.protocol === "https:" ? "wss" : "ws") +
-		"://" +
-		location.host +
-		"/wisp/";
-	if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
-		await connection.setTransport("/libcurl/index.mjs", [
-			{ websocket: wispUrl },
-		]);
-	}
-	const frame = scramjet.createFrame();
-	frame.frame.id = "sj-frame";
-	document.body.appendChild(frame.frame);
-	frame.go(url);
 });
