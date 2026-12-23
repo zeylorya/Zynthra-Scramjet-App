@@ -1,6 +1,8 @@
 "use strict";
 // TEMPORARY on-screen diagnostics. To remove: delete this file and its <script> tag in index.html.
 (() => {
+	// Only shown when the address ends in ?debug
+	if (!location.search.includes("debug")) return;
 	const lines = [];
 	let box, out;
 	const started = Date.now();

@@ -20,11 +20,14 @@
 	"license": "GNU AFFERO",
 	"dependencies": {
 		"@fastify/static": "^9.0.0",
+		"@mercuryworkshop/bare-mux": "2.1.9",
 		"@mercuryworkshop/libcurl-transport": "^2.0.6",
 		"@mercuryworkshop/scramjet": "2.1.0",
 		"@mercuryworkshop/scramjet-controller": "0.1.0",
 		"@mercuryworkshop/wisp-js": "^0.5.2",
+		"@titaniumnetwork-dev/ultraviolet": "3.2.10",
 		"fastify": "^5.7.4",
+		"libcurl-transport-uv": "npm:@mercuryworkshop/libcurl-transport@1.5.2",
 		"ws": "^8.18.3"
 	},
 	"devDependencies": {
