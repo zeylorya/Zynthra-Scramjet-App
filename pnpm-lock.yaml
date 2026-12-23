@@ -21,8 +21,8 @@ importers:
         specifier: https://github.com/MercuryWorkshop/scramjet/releases/download/v1.1.0/mercuryworkshop-scramjet-1.1.0.tgz
         version: https://github.com/MercuryWorkshop/scramjet/releases/download/v1.1.0/mercuryworkshop-scramjet-1.1.0.tgz
       '@mercuryworkshop/wisp-js':
-        specifier: ^0.4.1
-        version: 0.4.1(utf-8-validate@6.0.4)
+        specifier: ^0.5.2
+        version: 0.5.2(utf-8-validate@6.0.4)
       fastify:
         specifier: ^5.7.4
         version: 5.8.5
@@ -130,8 +130,8 @@ packages:
     resolution: {tarball: https://github.com/MercuryWorkshop/scramjet/releases/download/v1.1.0/mercuryworkshop-scramjet-1.1.0.tgz}
     version: 1.1.0
 
-  '@mercuryworkshop/wisp-js@0.4.1':
-    resolution: {integrity: sha512-104LwiXiuhti/e32gmv0Da0u0yuLFDHX8JawCzleTPWJ5t5qTX4EYi4E7/ucbjBPN9wwVPWHE5g5yGqzl/NzQA==}
+  '@mercuryworkshop/wisp-js@0.5.2':
+    resolution: {integrity: sha512-3HeXCc4qb0iDwYdU9u1fZ2lRUtwM0hzkCrs+yLqGD2Dvr0A4jahLJ5X8CvqEdILpCF21wHIfa54t4r5x7Q1JpQ==}
     hasBin: true
 
   '@pinojs/redact@0.4.0':
@@ -221,9 +221,9 @@ packages:
   color-name@1.1.4:
     resolution: {integrity: sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==}
 
-  commander@14.0.2:
-    resolution: {integrity: sha512-TywoWNNRbhoD0BXs1P3ZEScW8W5iKrnbithIl0YH+uCmBd0QpPOA8yc82DS3BIE5Ma6FnBVUsJ7wVUDz4dvOWQ==}
-    engines: {node: '>=20'}
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
 
   concat-map@0.0.1:
     resolution: {integrity: sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==}
@@ -433,6 +433,10 @@ packages:
 
   ipaddr.js@2.3.0:
     resolution: {integrity: sha512-Zv/pA+ciVFbCSBBjGfaKUya/CcGmUHzTydLMaTwrUUEM2DIEO3iZvueGxmacvmN50fGpGVKeTXpb2LcYQxeVdg==}
+    engines: {node: '>= 10'}
+
+  ipaddr.js@2.5.0:
+    resolution: {integrity: sha512-aq+t5NAc+cS6rZQQVWC2x98CPqGtKKTMDd4Gaodv0wShnItdKg/51djkGJ1hqH+Oy0ivDftCbSLCQob8zso01w==}
     engines: {node: '>= 10'}
 
   is-extglob@2.1.1:
@@ -717,6 +721,18 @@ packages:
       utf-8-validate:
         optional: true
 
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   yocto-queue@0.1.0:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
@@ -834,12 +850,12 @@ snapshots:
       parse-domain: 8.2.2
       set-cookie-parser: 2.7.1
 
-  '@mercuryworkshop/wisp-js@0.4.1(utf-8-validate@6.0.4)':
+  '@mercuryworkshop/wisp-js@0.5.2(utf-8-validate@6.0.4)':
     dependencies:
       bufferutil: 4.1.0
-      commander: 14.0.2
-      ipaddr.js: 2.3.0
-      ws: 8.18.3(bufferutil@4.1.0)(utf-8-validate@6.0.4)
+      commander: 15.1.0
+      ipaddr.js: 2.5.0
+      ws: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.4)
     transitivePeerDependencies:
       - utf-8-validate
 
@@ -922,7 +938,7 @@ snapshots:
 
   color-name@1.1.4: {}
 
-  commander@14.0.2: {}
+  commander@15.1.0: {}
 
   concat-map@0.0.1: {}
 
@@ -1159,6 +1175,8 @@ snapshots:
 
   ipaddr.js@2.3.0: {}
 
+  ipaddr.js@2.5.0: {}
+
   is-extglob@2.1.1: {}
 
   is-glob@4.0.3:
@@ -1387,6 +1405,11 @@ snapshots:
   word-wrap@1.2.5: {}
 
   ws@8.18.3(bufferutil@4.1.0)(utf-8-validate@6.0.4):
+    optionalDependencies:
+      bufferutil: 4.1.0
+      utf-8-validate: 6.0.4
+
+  ws@8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.4):
     optionalDependencies:
       bufferutil: 4.1.0
       utf-8-validate: 6.0.4
