@@ -18,6 +18,9 @@ const publicPath = fileURLToPath(new URL("../public/", import.meta.url));
 const libcurlPath = dirname(
 	createRequire(import.meta.url).resolve("@mercuryworkshop/libcurl-transport")
 );
+const epoxyPath = dirname(
+	createRequire(import.meta.url).resolve("@mercuryworkshop/epoxy-transport")
+);
 
 // Wisp Configuration: Refer to the documentation at https://www.npmjs.com/package/@mercuryworkshop/wisp-js
 
@@ -60,6 +63,13 @@ fastify.register(fastifyStatic, {
 fastify.register(fastifyStatic, {
 	root: libcurlPath,
 	prefix: "/libcurl/",
+	decorateReply: false,
+});
+
+// Second Scramjet transport, on trial: open the page with ?epoxy to use it.
+fastify.register(fastifyStatic, {
+	root: epoxyPath,
+	prefix: "/epoxy/",
 	decorateReply: false,
 });
 

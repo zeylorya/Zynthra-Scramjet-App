@@ -11,11 +11,16 @@ const wispUrl =
 	location.host +
 	"/wisp/";
 
+// ?epoxy swaps Scramjet's connection library, to compare on sites that fail.
+const useEpoxy = new URLSearchParams(location.search).has("epoxy");
+
 // ---- engines: each returns { element, go(url), current() } ----
 async function scramjetView(serviceworker) {
 	const controller = new $scramjetController.Controller({
 		serviceworker,
-		transport: new LibcurlTransport.LibcurlClient({ websocket: wispUrl }),
+		transport: useEpoxy
+			? new EpoxyTransport.default({ wisp: wispUrl })
+			: new LibcurlTransport.LibcurlClient({ websocket: wispUrl }),
 		// Not "/scramjet/": a leftover v1 service worker treats that as proxy traffic.
 		config: {
 			scramjetPath: "/scram/scramjet.js",
