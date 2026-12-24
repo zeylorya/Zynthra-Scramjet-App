@@ -1,5 +1,6 @@
 "use strict";
-const SEARCH_URL = "https://html.duckduckgo.com/html/?q=%s";
+// Bing answers Render's address; DuckDuckGo timed out there.
+const SEARCH_URL = "https://www.bing.com/search?q=%s";
 const $ = (id) => document.getElementById(id);
 const front = $("front");
 const view = $("view");
