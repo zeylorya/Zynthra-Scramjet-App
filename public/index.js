@@ -70,6 +70,14 @@ let stack = [];
 let index = -1;
 let pending = false;
 
+// ---- embedded in Zynthra (?embed): Zynthra draws the bar and sends commands ----
+const embedded =
+	window.parent !== window &&
+	new URLSearchParams(location.search).has("embed");
+// The parent may be a downloaded file, which has no origin to name, hence "*".
+const tell = (message) =>
+	embedded && window.parent.postMessage({ zyn: 1, ...message }, "*");
+
 function updateButtons() {
 	$("back").disabled = !active || index <= 0;
 	$("forward").disabled = !active || index >= stack.length - 1;
@@ -77,6 +85,12 @@ function updateButtons() {
 	for (const button of document.querySelectorAll("#engines button")) {
 		button.setAttribute("aria-pressed", button.dataset.engine === engine);
 	}
+	tell({
+		type: "state",
+		url: index < 0 ? "" : stack[index],
+		back: !$("back").disabled,
+		forward: !$("forward").disabled,
+	});
 }
 
 async function load(url) {
@@ -95,6 +109,7 @@ async function load(url) {
 		active.go(url);
 	} catch (err) {
 		errorText.textContent = `Could not start the proxy: ${err.message || err}`;
+		tell({ type: "error", message: String(err.message || err) });
 		console.error(err);
 	}
 	updateButtons();
@@ -174,4 +189,30 @@ for (const button of document.querySelectorAll("#engines button")) {
 	};
 }
 view.hidden = true;
+
+if (embedded) {
+	document.body.classList.add("embed");
+	window.addEventListener("message", (event) => {
+		const data = event.data;
+		if (event.source !== window.parent || data?.zyn !== 1) return;
+		if (data.type === "go" && /^https?:\/\//i.test(data.url)) {
+			engine = data.engine === "uv" ? "uv" : "scramjet";
+			visit(data.url);
+			load(data.url);
+		} else if (data.type === "back") $("back").click();
+		else if (data.type === "forward") $("forward").click();
+		else if (data.type === "refresh") $("refresh").click();
+	});
+	// Without service workers (blocked in this frame) nothing can be proxied.
+	if (navigator.serviceWorker) tell({ type: "ready" });
+	else tell({ type: "error", message: "This browser blocks the proxy inside another page." });
+}
 updateButtons();
+
+// Opened in its own tab by Zynthra: #go=<address>&engine=<name>
+const asked = new URLSearchParams(location.hash.slice(1));
+if (!embedded && /^https?:\/\//i.test(asked.get("go") || "")) {
+	engine = asked.get("engine") === "uv" ? "uv" : "scramjet";
+	visit(asked.get("go"));
+	load(asked.get("go"));
+}

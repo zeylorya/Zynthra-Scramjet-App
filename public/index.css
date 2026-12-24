@@ -19,3 +19,4 @@ button { border: 1px solid #2c2c36; border-radius: 999px; background: #15151c; c
 #bar button:disabled { opacity: 0.3; }
 #bar-form { flex: 1; min-width: 0; }
 #bar-address { padding: 7px 12px; }
+body.embed #front, body.embed #bar { display: none; }
