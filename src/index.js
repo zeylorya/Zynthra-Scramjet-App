@@ -106,6 +106,42 @@ fastify.get("/libcurl-uv/index.mjs", (request, reply) =>
 	reply.type("application/javascript").send(uvTransport)
 );
 
+// TEMPORARY: how the search sites answer this server. Fixed list only.
+fastify.get("/check", async () => {
+	const sites = {
+		duckduckgo: "https://html.duckduckgo.com/html/?q=cats",
+		google: "https://www.google.com/search?q=cats",
+		bing: "https://www.bing.com/search?q=cats",
+		brave: "https://search.brave.com/search?q=cats",
+		ecosia: "https://www.ecosia.org/search?q=cats",
+		startpage: "https://www.startpage.com/sp/search?query=cats",
+		mojeek: "https://www.mojeek.com/search?q=cats",
+	};
+	const headers = {
+		"user-agent":
+			"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
+		accept: "text/html",
+		"accept-language": "en-US,en;q=0.9",
+	};
+	return Object.fromEntries(
+		await Promise.all(
+			Object.entries(sites).map(async ([name, url]) => {
+				try {
+					const res = await fetch(url, {
+						headers,
+						signal: AbortSignal.timeout(10000),
+					});
+					const body = await res.text();
+					const title = body.match(/<title[^>]*>([^<]{0,100})/i)?.[1];
+					return [name, { status: res.status, bytes: body.length, title }];
+				} catch (err) {
+					return [name, { error: String(err.cause?.code || err.message) }];
+				}
+			})
+		)
+	);
+});
+
 fastify.setNotFoundHandler((res, reply) => {
 	return reply.code(404).type("text/html").sendFile("404.html");
 });
