@@ -5,11 +5,14 @@ const front = $("front");
 const view = $("view");
 const barAddress = $("bar-address");
 const errorText = $("sj-error");
-const wispUrl =
-	(location.protocol === "https:" ? "wss" : "ws") +
-	"://" +
-	location.host +
-	"/wisp/";
+// ?public sends traffic through InvisiProxy's public Wisp server instead of ours,
+// so sites see its address rather than Render's. On trial.
+const wispUrl = new URLSearchParams(location.search).has("public")
+	? "wss://invisiproxy.com/wisp/"
+	: (location.protocol === "https:" ? "wss" : "ws") +
+		"://" +
+		location.host +
+		"/wisp/";
 
 // ?epoxy swaps Scramjet's connection library, to compare on sites that fail.
 const useEpoxy = new URLSearchParams(location.search).has("epoxy");
