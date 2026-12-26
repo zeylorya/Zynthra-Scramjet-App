@@ -5,6 +5,11 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<title>Zynthra Web</title>
 		<link rel="stylesheet" href="index.css" />
+		<!-- Before anything paints: the embedded page must never flash its own home screen or bar. -->
+		<script>
+			if (window.parent !== window && new URLSearchParams(location.search).has("embed"))
+				document.documentElement.classList.add("embed");
+		</script>
 		<script src="debug.js"></script>
 		<script src="/scram/scramjet.js"></script>
 		<script src="/controller/controller.api.js"></script>
