@@ -17,13 +17,27 @@ const wispUrl = new URLSearchParams(location.search).has("public")
 // ?epoxy swaps Scramjet's connection library, to compare on sites that fail.
 const useEpoxy = new URLSearchParams(location.search).has("epoxy");
 
+// libcurl fails every HEAD request whose answer states a length ("partial file"),
+// and games use HEAD to find their split files. Ask with GET and drop the body.
+function fixHead(transport) {
+	const request = transport.request.bind(transport);
+	transport.request = async (remote, method, body, headers, signal) => {
+		if (method !== "HEAD") return request(remote, method, body, headers, signal);
+		const stop = new AbortController();
+		const answer = await request(remote, "GET", null, headers, stop.signal);
+		stop.abort();
+		return { ...answer, body: null };
+	};
+	return transport;
+}
+
 // ---- engines: each returns { element, go(url), current() } ----
 async function scramjetView(serviceworker) {
 	const controller = new $scramjetController.Controller({
 		serviceworker,
 		transport: useEpoxy
 			? new EpoxyTransport.default({ wisp: wispUrl })
-			: new LibcurlTransport.LibcurlClient({ websocket: wispUrl }),
+			: fixHead(new LibcurlTransport.LibcurlClient({ websocket: wispUrl })),
 		// Not "/scramjet/": a leftover v1 service worker treats that as proxy traffic.
 		config: {
 			scramjetPath: "/scram/scramjet.js",

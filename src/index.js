@@ -112,8 +112,23 @@ const uvTransport = uvTransportFile.replace(
     ${sessionLine}`
 );
 
+// Ultraviolet side of the same HEAD fault that public/index.js works around.
+const requestLine = "async request(remote, method, body, headers, signal) {";
+if (!uvTransport.includes(requestLine))
+	throw new Error("libcurl-transport changed: update the HEAD fix");
+const uvTransportFixed = uvTransport.replace(
+	requestLine,
+	`${requestLine}
+    if (method === "HEAD") {
+      const stop = new AbortController();
+      const answer = await this.request(remote, "GET", null, headers, stop.signal);
+      stop.abort();
+      return { ...answer, body: null };
+    }`
+);
+
 fastify.get("/libcurl-uv/index.mjs", (request, reply) =>
-	reply.type("application/javascript").send(uvTransport)
+	reply.type("application/javascript").send(uvTransportFixed)
 );
 
 fastify.setNotFoundHandler((res, reply) => {
