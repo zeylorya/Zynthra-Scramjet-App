@@ -80,6 +80,31 @@ async function uvView() {
 	};
 }
 
+// ---- userscripts sent by Zynthra ----
+// They run with this site's reach, so only Zynthra's own address may send them.
+const SCRIPT_PARENTS = ["https://zynthra-fhk5.onrender.com"];
+let scripts = [];
+const ran = new WeakSet();
+function runScripts(url) {
+	let doc, host;
+	try {
+		doc = active.element.contentDocument;
+		host = new URL(url).hostname;
+	} catch {
+		return;
+	}
+	if (!doc?.body || ran.has(doc)) return;
+	ran.add(doc);
+	for (const script of scripts) {
+		const site = String(script.site || "").replace(/^www\./, "");
+		if (site && host !== site && !host.endsWith(`.${site}`)) continue;
+		const tag = doc.createElement("script");
+		tag.textContent = `(()=>{${script.code}\n})();`;
+		doc.body.appendChild(tag);
+		tag.remove();
+	}
+}
+
 // ---- state ----
 let engine = "scramjet";
 try {
@@ -176,6 +201,7 @@ setInterval(() => {
 		return;
 	}
 	if (!url) return;
+	runScripts(url);
 	// Scramjet adds its own "$io" tracking parameter; keep it out of the bar.
 	url = url.replace(/([?&])(%24|\$)io=[^&#]*(&|(?=#)|$)/, "$1").replace(/[?&](?=#|$)/, "");
 	if (pending) {
@@ -217,7 +243,10 @@ if (embedded) {
 	window.addEventListener("message", (event) => {
 		const data = event.data;
 		if (event.source !== window.parent || data?.zyn !== 1) return;
-		if (data.type === "go" && /^https?:\/\//i.test(data.url)) {
+		if (data.type === "scripts") {
+			if (SCRIPT_PARENTS.includes(event.origin) && Array.isArray(data.scripts)) scripts = data.scripts;
+			else if (data.scripts?.length) tell({ type: "scripts-refused" });
+		} else if (data.type === "go" && /^https?:\/\//i.test(data.url)) {
 			engine = data.engine === "uv" ? "uv" : "scramjet";
 			visit(data.url);
 			load(data.url);
