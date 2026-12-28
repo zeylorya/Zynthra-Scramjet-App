@@ -1,1 +1,1 @@
-wisp-python==0.12.1
+wisp-python[warp]==0.12.1
