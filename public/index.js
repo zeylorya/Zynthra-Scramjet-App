@@ -173,6 +173,51 @@ function fill() {
 }
 setInterval(() => filling && active && fill(), 700);
 
+// ---- keys: Zynthra's own key for getting the cursor back from a game ----
+// Key presses stay inside the frame that has focus, so every frame of the page gets a listener.
+let unlockKey = "";
+const heard = new WeakSet();
+function documents(doc, found = []) {
+	found.push(doc);
+	for (const frame of doc.querySelectorAll("iframe")) {
+		try {
+			if (frame.contentDocument) documents(frame.contentDocument, found);
+		} catch {
+			// a frame from another origin cannot be reached
+		}
+	}
+	return found;
+}
+function listen() {
+	let root;
+	try {
+		root = active.element.contentDocument;
+	} catch {
+		return;
+	}
+	if (!root) return;
+	for (const doc of documents(root)) {
+		if (heard.has(doc)) continue;
+		heard.add(doc);
+		doc.defaultView?.addEventListener("keydown", (event) => {
+			if (!unlockKey || event.key !== unlockKey) return;
+			let locked = false;
+			for (const d of documents(active.element.contentDocument)) {
+				if (d.pointerLockElement) {
+					locked = true;
+					d.exitPointerLock();
+				}
+			}
+			// the key is only kept from the game when it did free the cursor
+			if (locked) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			}
+		}, true);
+	}
+}
+setInterval(() => unlockKey && active && listen(), 700);
+
 // ---- state ----
 let engine = "scramjet";
 try {
@@ -318,6 +363,9 @@ if (embedded) {
 			engine = data.engine === "uv" ? "uv" : "scramjet";
 			visit(data.url);
 			load(data.url);
+		} else if (data.type === "keys") {
+			unlockKey = String(data.unlock || "");
+			if (unlockKey && active) listen();
 		} else if (data.type === "fill") {
 			filling = !!data.on;
 			if (!filling) unfill();
