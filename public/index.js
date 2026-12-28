@@ -5,18 +5,30 @@ const front = $("front");
 const view = $("view");
 const barAddress = $("bar-address");
 const errorText = $("sj-error");
-// ?public sends traffic through InvisiProxy's public Wisp server instead of ours,
-// so sites see its address rather than Render's. On trial.
-// ?py uses our Python test copy of the Wisp server (wisp-py/).
+// Traffic goes through our Python Wisp server (wisp-py/), which leaves through Cloudflare
+// WARP, so sites see Cloudflare's address rather than Render's.
+// ?node uses the old Wisp server in src/index.js; ?public uses InvisiProxy's.
 const flags = new URLSearchParams(location.search);
+const WARP_WISP = "wss://zynthra-wisp-py.onrender.com/";
 const wispUrl = flags.has("public")
 	? "wss://invisiproxy.com/wisp/"
-	: flags.has("py")
-		? "wss://zynthra-wisp-py.onrender.com/"
-		: (location.protocol === "https:" ? "wss" : "ws") +
+	: flags.has("node")
+		? (location.protocol === "https:" ? "wss" : "ws") +
 			"://" +
 			location.host +
-			"/wisp/";
+			"/wisp/"
+		: WARP_WISP;
+
+// A free Render service sleeps when idle. Wake it as the page opens, and let the
+// engines wait for it, so the first page does not fail while it starts.
+const awake =
+	wispUrl === WARP_WISP
+		? fetch(WARP_WISP.replace("wss:", "https:"), {
+				mode: "no-cors",
+				cache: "no-store",
+				signal: AbortSignal.timeout(70000),
+			}).catch(() => {})
+		: Promise.resolve();
 
 // ?epoxy swaps Scramjet's connection library, to compare on sites that fail.
 const useEpoxy = new URLSearchParams(location.search).has("epoxy");
@@ -37,6 +49,7 @@ function fixHead(transport) {
 
 // ---- engines: each returns { element, go(url), current() } ----
 async function scramjetView(serviceworker) {
+	await awake;
 	const controller = new $scramjetController.Controller({
 		serviceworker,
 		transport: useEpoxy
@@ -63,6 +76,7 @@ async function scramjetView(serviceworker) {
 }
 
 async function uvView() {
+	await awake;
 	const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
 	await connection.setTransport("/libcurl-uv/index.mjs", [
 		{ websocket: wispUrl },
