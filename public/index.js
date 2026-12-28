@@ -123,6 +123,56 @@ function runScripts(url) {
 	}
 }
 
+// ---- fill: show only the game, for Zynthra's Full screen button ----
+// The largest frame on the page (the game) is stretched over it and everything beside it is hidden.
+// Nothing is moved, so the game keeps running, and every changed style is put back afterwards.
+let filling = false;
+const restyled = new Map();
+function restyle(element, styles) {
+	if (!restyled.has(element)) restyled.set(element, element.getAttribute("style"));
+	for (const [name, value] of Object.entries(styles)) element.style.setProperty(name, value, "important");
+}
+function unfill() {
+	for (const [element, style] of restyled) {
+		if (style === null) element.removeAttribute("style");
+		else element.setAttribute("style", style);
+	}
+	restyled.clear();
+}
+function fill() {
+	let doc;
+	try {
+		doc = active.element.contentDocument;
+	} catch {
+		return;
+	}
+	if (!doc?.body) return;
+	const area = (element) => element.offsetWidth * element.offsetHeight;
+	// once chosen, stay with the same frame
+	let game = [...restyled.keys()].find((e) => e.tagName === "IFRAME" && e.isConnected);
+	game ??= [...doc.querySelectorAll("iframe")].sort((a, b) => area(b) - area(a))[0];
+	if (!game || (!restyled.has(game) && area(game) < 60000)) return;
+	restyle(game, {
+		position: "fixed", top: "0", left: "0", width: "100vw", height: "100vh",
+		"max-width": "none", "max-height": "none", margin: "0", border: "0",
+		"z-index": "2147483647", background: "#000", visibility: "visible",
+	});
+	for (let node = game; node !== doc.body && node.parentElement; node = node.parentElement) {
+		for (const other of node.parentElement.children) {
+			if (other !== node) restyle(other, { visibility: "hidden" });
+		}
+		// these would trap a fixed element inside its box
+		if (node !== game) {
+			restyle(node, {
+				transform: "none", filter: "none", perspective: "none", contain: "none",
+				"will-change": "auto", "z-index": "2147483647", visibility: "visible", opacity: "1",
+			});
+		}
+	}
+	restyle(doc.body, { overflow: "hidden" });
+}
+setInterval(() => filling && active && fill(), 700);
+
 // ---- state ----
 let engine = "scramjet";
 try {
@@ -268,6 +318,10 @@ if (embedded) {
 			engine = data.engine === "uv" ? "uv" : "scramjet";
 			visit(data.url);
 			load(data.url);
+		} else if (data.type === "fill") {
+			filling = !!data.on;
+			if (!filling) unfill();
+			else if (active) fill();
 		} else if (data.type === "back") $("back").click();
 		else if (data.type === "forward") $("forward").click();
 		else if (data.type === "refresh") $("refresh").click();
