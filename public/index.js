@@ -7,12 +7,16 @@ const barAddress = $("bar-address");
 const errorText = $("sj-error");
 // ?public sends traffic through InvisiProxy's public Wisp server instead of ours,
 // so sites see its address rather than Render's. On trial.
-const wispUrl = new URLSearchParams(location.search).has("public")
+// ?py uses our Python test copy of the Wisp server (wisp-py/).
+const flags = new URLSearchParams(location.search);
+const wispUrl = flags.has("public")
 	? "wss://invisiproxy.com/wisp/"
-	: (location.protocol === "https:" ? "wss" : "ws") +
-		"://" +
-		location.host +
-		"/wisp/";
+	: flags.has("py")
+		? "wss://zynthra-wisp-py.onrender.com/"
+		: (location.protocol === "https:" ? "wss" : "ws") +
+			"://" +
+			location.host +
+			"/wisp/";
 
 // ?epoxy swaps Scramjet's connection library, to compare on sites that fail.
 const useEpoxy = new URLSearchParams(location.search).has("epoxy");
